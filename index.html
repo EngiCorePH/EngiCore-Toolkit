@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EngiCore Toolkit — Engineering, Simplified</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #232837;
+    --accent: #f5a623;
+    --accent2: #4af0c4;
+    --accent3: #e04a6a;
+    --text: #eef0f5;
+    --muted: #7a8299;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,166,35,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,166,35,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 28px 40px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-mark {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 13px;
+    color: #0a0c10;
+    flex-shrink: 0;
+  }
+  .logo-text { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--accent); }
+  .logo-tagline { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+  .header-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* NAV TABS */
+  .nav-wrap {
+    position: relative;
+    z-index: 9;
+    padding: 0 40px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-wrap::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 16px 22px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-tab .tab-icon { font-size: 14px; }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* PANEL HEADER */
+  .panel-header {
+    margin-bottom: 32px;
+  }
+  .panel-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .panel-title {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .panel-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+    font-family: var(--mono);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    width: 3px; height: 14px;
+    background: var(--accent2);
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* FORM GRID */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.cols-1 { grid-template-columns: 1fr; }
+  @media (max-width: 640px) { .form-grid, .form-grid.cols-3 { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .field input, .field select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field select option { background: var(--surface); }
+
+  /* BUTTON */
+  .btn {
+    background: var(--accent);
+    color: #0a0c10;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-transform: uppercase;
+  }
+  .btn:hover { background: #ffc04a; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn.secondary:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+
+  /* RESULTS */
+  .results {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+    display: none;
+  }
+  .results.show { display: block; animation: fadeIn 0.25s ease; }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .result-value {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .result-value.green { color: var(--accent2); }
+  .result-value.red { color: var(--accent3); }
+
+  /* FORMULA SHEET */
+  .formula-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 640px) { .formula-grid { grid-template-columns: 1fr; } }
+  .formula-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .formula-cat {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .formula-item {
+    margin-bottom: 14px;
+  }
+  .formula-name { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .formula-eq {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface2);
+    padding: 6px 10px;
+    border-radius: 6px;
+    border-left: 2px solid var(--accent);
+  }
+  .formula-vars {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* BEAM DIAGRAM */
+  .beam-diagram {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .beam-diagram canvas { max-width: 100%; }
+
+  /* UNIT CONVERTER SPECIAL */
+  .convert-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+  .convert-arrow {
+    font-size: 20px;
+    color: var(--accent);
+    text-align: center;
+    padding-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .convert-arrow:hover { transform: rotate(180deg); }
+
+  /* STATUS BADGE */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-safe { background: rgba(74,240,196,0.15); color: var(--accent2); }
+  .badge-warn { background: rgba(245,166,35,0.15); color: var(--accent); }
+  .badge-danger { background: rgba(224,74,106,0.15); color: var(--accent3); }
+
+  /* FOOTER */
+  .footer-note {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    letter-spacing: 1px;
+  }
+  .footer-note span { color: var(--accent); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">EC</div>
+    <div>
+      <div class="logo-text">Engi<span>Core</span></div>
+      <div class="logo-tagline">Engineering, Simplified</div>
+    </div>
+  </div>
+  <div class="header-badge">TOOLKIT v1.0</div>
+</header>
+
+<div class="nav-wrap">
+  <div class="nav-tab active" onclick="switchTab('unit')"><span class="tab-icon">⚙️</span>Unit Converter</div>
+  <div class="nav-tab" onclick="switchTab('beam')"><span class="tab-icon">📐</span>Beam Deflection</div>
+  <div class="nav-tab" onclick="switchTab('gear')"><span class="tab-icon">⚙️</span>Gear & Power</div>
+  <div class="nav-tab" onclick="switchTab('stress')"><span class="tab-icon">🔩</span>Stress & Strain</div>
+  <div class="nav-tab" onclick="switchTab('fluid')"><span class="tab-icon">💧</span>Fluid Mechanics</div>
+  <div class="nav-tab" onclick="switchTab('formula')"><span class="tab-icon">📋</span>Formula Sheet</div>
+</div>
+
+<main>
+
+<!-- ===== UNIT CONVERTER ===== -->
+<div class="panel active" id="panel-unit">
+  <div class="panel-header">
+    <div class="panel-label">Tool 01</div>
+    <div class="panel-title">Unit Converter</div>
+    <div class="panel-desc">8 categories · instant conversion · bidirectional</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Category</div>
+    <div class="form-grid cols-1">
+      <div class="field">
+        <label>Select Category</label>
+        <select id="unit-cat" onchange="updateUnitOptions()">
+          <option value="length">Length</option>
+          <option value="mass">Mass</option>
+          <option value="force">Force</option>
+          <option value="pressure">Pressure</option>
+          <option value="power">Power</option>
+          <option value="energy">Energy</option>
+          <option value="torque">Torque</option>
+          <option value="temperature">Temperature</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="convert-row">
+      <div class="field">
+        <label>Value</label>
+        <input type="number" id="unit-val" value="1" oninput="convertUnit()">
+      </div>
+      <div class="convert-arrow" onclick="swapUnits()" title="Swap">⇄</div>
+      <div class="field">
+        <label>Result</label>
+        <input type="number" id="unit-result" readonly style="background:var(--surface2);color:var(--accent);">
+      </div>
+    </div>
+
+    <div class="form-grid" style="margin-top:12px;">
+      <div class="field">
+        <label>From</label>
+        <select id="unit-from" onchange="convertUnit()"></select>
+      </div>
+      <div class="field">
+        <label>To</label>
+        <select id="unit-to" onchange="convertUnit()"></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="unit-ref" style="display:none;">
+    <div class="card-title">Quick Reference</div>
+    <div id="unit-ref-content"></div>
+  </div>
+</div>
+
+<!-- ===== BEAM DEFLECTION ===== -->
+<div class="panel" id="panel-beam">
+  <div class="panel-header">
+    <div class="panel-label">Tool 02</div>
+    <div class="panel-title">Beam Deflection</div>
+    <div class="panel-desc">Simply supported · Cantilever · Fixed-fixed · Fixed-pinned</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Beam Configuration</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Beam Type</label>
+        <select id="beam-type" onchange="updateBeamDiagram()">
+          <option value="ss_center">Simply Supported — Center Load</option>
+          <option value="ss_uniform">Simply Supported — Uniform Load</option>
+          <option value="cant_end">Cantilever — End Load</option>
+          <option value="cant_uniform">Cantilever — Uniform Load</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Load P or w</label>
+        <input type="number" id="beam-load" value="10" placeholder="kN or kN/m">
+      </div>
+      <div class="field">
+        <label>Span L (m)</label>
+        <input type="number" id="beam-L" value="5" placeholder="m">
+      </div>
+      <div class="field">
+        <label>Modulus E (GPa)</label>
+        <input type="number" id="beam-E" value="200" placeholder="GPa">
+      </div>
+      <div class="field">
+        <label>Moment of Inertia I (×10⁻⁶ m⁴)</label>
+        <input type="number" id="beam-I" value="50" placeholder="×10⁻⁶ m⁴">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="calcBeam()">Calculate</button>
+      <button class="btn secondary" onclick="resetBeam()">Reset</button>
+    </div>
+  </div>
+
+  <div class="beam-diagram">
+    <canvas id="beam-canvas" width="700" height="120"></canvas>
+  </div>
+
+  <div class="results" id="beam-results">
+    <div class="result-row">
+      <div class="result-label">Max Deflection δ_max</div>
+      <div class="result-value" id="r-deflection">—</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Max Bending Moment M_max</div>
+      <div class="result-value green" id="r-moment">—</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Max Shear Force V_max</div>
+      <div class="result-value" id="r-shear">—</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Reaction A</div>
+      <div class="result-value" id="r-ra">—</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Reaction B</div>
+      <div class="result-value" id="r-rb">—</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Formula Used</div>
+      <div class="result-value" id="r-formula" style="font-size:12px;color:var(--muted)">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GEAR & POWER ===== -->
+<div class="panel" id="panel-gear">
+  <div class="panel-header">
+    <div class="panel-label">Tool 03</div>
+    <div class="panel-title">Gear & Power</div>
+    <div class="panel-desc">Gear ratio · Output speed · Torque · Horsepower</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Input Parameters</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Driver Teeth (N₁)</label>
+        <input type="number" id="g-n1" value="20" placeholder="teeth">
+      </div>
+      <div class="field">
+        <label>Driven Teeth (N₂)</label>
+        <input type="number" id="g-n2" value="60" placeholder="teeth">
+      </div>
+      <div class="field">
+        <label>Input Speed (RPM)</label>
+        <input type="number" id="g-rpm" value="1500" placeholder="RPM">
+      </div>
+      <div class="field">
+        <label>Input Torque (N·m)</label>
+        <input type="number" id="g-torque" value="100" placeholder="N·m">
+      </div>
+      <div class="field">
+        <label>Efficiency η (%)</label>
+        <input type="number" id="g-eff" value="95" placeholder="%" min="0" max="100">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="calcGear()">Calculate</button>
+      <button class="btn secondary" onclick="resetGear()">Reset</button>
+    </div>
+  </div>
+
+  <div class="results show" id="gear-results" style="display:block;">
+    <div class="result-row">
+      <div class="result-label">Gear Ratio (GR = N₂/N₁)</div>
+      <div class="result-value" id="r-gr">3.00</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Output Speed</div>
+      <div class="result-value green" id="r-ospeed">500.00 RPM</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Output Torque (with η)</div>
+      <div class="result-value" id="r-otorque">285.00 N·m</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Input Power</div>
+      <div class="result-value" id="r-ipower">15.71 kW</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Output Power (with η)</div>
+      <div class="result-value green" id="r-opower">14.92 kW</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Output Horsepower</div>
+      <div class="result-value" id="r-ohp">20.01 HP</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STRESS & STRAIN ===== -->
+<div class="panel" id="panel-stress">
+  <div class="panel-header">
+    <div class="panel-label">Tool 04</div>
+    <div class="panel-title">Stress & Strain</div>
+    <div class="panel-desc">Normal stress · Shear stress · Strain · Safety factor · Elongation</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Normal / Axial</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Force P (kN)</label>
+        <input type="number" id="ss-F" value="100" placeholder="kN">
+      </div>
+      <div class="field">
+        <label>Area A (mm²)</label>
+        <input type="number" id="ss-A" value="500" placeholder="mm²">
+      </div>
+      <div class="field">
+        <label>Length L (m)</label>
+        <input type="number" id="ss-L" value="2" placeholder="m">
+      </div>
+      <div class="field">
+        <label>Modulus E (GPa)</label>
+        <input type="number" id="ss-E" value="200" placeholder="GPa">
+      </div>
+      <div class="field">
+        <label>Yield Strength Sy (MPa)</label>
+        <input type="number" id="ss-Sy" value="250" placeholder="MPa">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="calcStress()">Calculate</button>
+      <button class="btn secondary" onclick="resetStress()">Reset</button>
+    </div>
+
+    <div class="results show" id="stress-results" style="display:block;margin-top:20px;">
+      <div class="result-row">
+        <div class="result-label">Normal Stress σ = P/A</div>
+        <div class="result-value" id="r-sigma">200.00 MPa</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Strain ε = σ/E</div>
+        <div class="result-value green" id="r-strain">0.001000</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Elongation δ = PL/AE</div>
+        <div class="result-value" id="r-elong">2.000 mm</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Safety Factor FS = Sy/σ</div>
+        <div class="result-value" id="r-sf">1.25</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Design Status</div>
+        <div class="result-value" id="r-status"><span class="badge badge-warn">MARGINAL</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Torsional Shear</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Torque T (N·m)</label>
+        <input type="number" id="tor-T" value="500" placeholder="N·m">
+      </div>
+      <div class="field">
+        <label>Outer Radius r (mm)</label>
+        <input type="number" id="tor-r" value="25" placeholder="mm">
+      </div>
+      <div class="field">
+        <label>Polar Moment J (×10³ mm⁴)</label>
+        <input type="number" id="tor-J" value="614" placeholder="×10³ mm⁴">
+      </div>
+    </div>
+    <button class="btn" onclick="calcTorsion()">Calculate Shear Stress</button>
+    <div class="results" id="tor-results">
+      <div class="result-row">
+        <div class="result-label">Shear Stress τ = Tr/J</div>
+        <div class="result-value" id="r-tau">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FLUID MECHANICS ===== -->
+<div class="panel" id="panel-fluid">
+  <div class="panel-header">
+    <div class="panel-label">Tool 05</div>
+    <div class="panel-title">Fluid Mechanics</div>
+    <div class="panel-desc">Reynolds number · Flow regime · Bernoulli · Head loss</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Reynolds Number & Flow Regime</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Fluid Density ρ (kg/m³)</label>
+        <input type="number" id="fl-rho" value="1000" placeholder="kg/m³">
+      </div>
+      <div class="field">
+        <label>Velocity V (m/s)</label>
+        <input type="number" id="fl-v" value="2" placeholder="m/s">
+      </div>
+      <div class="field">
+        <label>Pipe Diameter D (m)</label>
+        <input type="number" id="fl-d" value="0.05" placeholder="m">
+      </div>
+      <div class="field">
+        <label>Dynamic Viscosity μ (×10⁻³ Pa·s)</label>
+        <input type="number" id="fl-mu" value="1" placeholder="e.g. 1 for water">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="calcFluid()">Calculate</button>
+      <button class="btn secondary" onclick="resetFluid()">Reset</button>
+    </div>
+
+    <div class="results show" id="fluid-results" style="display:block;margin-top:20px;">
+      <div class="result-row">
+        <div class="result-label">Reynolds Number Re</div>
+        <div class="result-value" id="r-re">100,000</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Flow Regime</div>
+        <div class="result-value" id="r-regime"><span class="badge badge-danger">TURBULENT</span></div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Friction Factor f (Blasius)</div>
+        <div class="result-value green" id="r-ff">0.01800</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Bernoulli / Pressure Drop</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Pipe Length L (m)</label>
+        <input type="number" id="bl-L" value="50" placeholder="m">
+      </div>
+      <div class="field">
+        <label>Pipe Diameter D (m)</label>
+        <input type="number" id="bl-D" value="0.05" placeholder="m">
+      </div>
+      <div class="field">
+        <label>Velocity V (m/s)</label>
+        <input type="number" id="bl-V" value="2" placeholder="m/s">
+      </div>
+      <div class="field">
+        <label>Friction Factor f</label>
+        <input type="number" id="bl-f" value="0.018" placeholder="Darcy-Weisbach f">
+      </div>
+      <div class="field">
+        <label>Density ρ (kg/m³)</label>
+        <input type="number" id="bl-rho" value="1000" placeholder="kg/m³">
+      </div>
+    </div>
+    <button class="btn" onclick="calcBernoulli()">Calculate Pressure Drop</button>
+    <div class="results" id="bern-results">
+      <div class="result-row">
+        <div class="result-label">Head Loss hf (m)</div>
+        <div class="result-value" id="r-hf">—</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Pressure Drop ΔP (kPa)</div>
+        <div class="result-value green" id="r-dp">—</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Dynamic Pressure q (Pa)</div>
+        <div class="result-value" id="r-dynp">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FORMULA SHEET ===== -->
+<div class="panel" id="panel-formula">
+  <div class="panel-header">
+    <div class="panel-label">Tool 06</div>
+    <div class="panel-title">Formula Sheet</div>
+    <div class="panel-desc">Statics · Thermodynamics · Fluids · Dynamics · Mechanics of Materials</div>
+  </div>
+
+  <div class="formula-grid">
+
+    <div class="formula-card">
+      <div class="formula-cat">⚖️ Statics</div>
+      <div class="formula-item">
+        <div class="formula-name">Equilibrium</div>
+        <div class="formula-eq">ΣFx=0, ΣFy=0, ΣM=0</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Moment of a Force</div>
+        <div class="formula-eq">M = F × d</div>
+        <div class="formula-vars">M=moment, F=force, d=perpendicular distance</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Centroid (composite)</div>
+        <div class="formula-eq">x̄ = ΣAᵢx̄ᵢ / ΣAᵢ</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Moment of Inertia (rectangle)</div>
+        <div class="formula-eq">I = bh³/12</div>
+        <div class="formula-vars">b=width, h=height about centroidal axis</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Parallel Axis Theorem</div>
+        <div class="formula-eq">I = Ī + Ad²</div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-cat">🔥 Thermodynamics</div>
+      <div class="formula-item">
+        <div class="formula-name">First Law (closed system)</div>
+        <div class="formula-eq">Q - W = ΔU</div>
+        <div class="formula-vars">Q=heat, W=work, ΔU=internal energy change</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Ideal Gas Law</div>
+        <div class="formula-eq">PV = mRT</div>
+        <div class="formula-vars">P=pressure, V=volume, R=specific gas constant</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Enthalpy</div>
+        <div class="formula-eq">H = U + PV</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Carnot Efficiency</div>
+        <div class="formula-eq">η = 1 − TL/TH</div>
+        <div class="formula-vars">TL=cold reservoir, TH=hot reservoir (Kelvin)</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Heat Transfer (conduction)</div>
+        <div class="formula-eq">Q = kA(ΔT)/L</div>
+        <div class="formula-vars">k=conductivity, A=area, L=thickness</div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-cat">💧 Fluid Mechanics</div>
+      <div class="formula-item">
+        <div class="formula-name">Continuity Equation</div>
+        <div class="formula-eq">A₁V₁ = A₂V₂</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Bernoulli's Equation</div>
+        <div class="formula-eq">P/ρg + V²/2g + z = const</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Reynolds Number</div>
+        <div class="formula-eq">Re = ρVD/μ</div>
+        <div class="formula-vars">Re&lt;2300 laminar, Re&gt;4000 turbulent</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Darcy-Weisbach</div>
+        <div class="formula-eq">hf = f·(L/D)·(V²/2g)</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Hydrostatic Pressure</div>
+        <div class="formula-eq">P = ρgh</div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-cat">🏃 Dynamics</div>
+      <div class="formula-item">
+        <div class="formula-name">Newton's Second Law</div>
+        <div class="formula-eq">F = ma</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Kinematics (const. accel.)</div>
+        <div class="formula-eq">v² = v₀² + 2as</div>
+        <div class="formula-eq" style="margin-top:4px;">s = v₀t + ½at²</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Work-Energy Theorem</div>
+        <div class="formula-eq">W = ΔKE = ½m(v²−v₀²)</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Impulse-Momentum</div>
+        <div class="formula-eq">FΔt = mΔv</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Circular Motion</div>
+        <div class="formula-eq">ac = v²/r = ω²r</div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-cat">🔩 Mechanics of Materials</div>
+      <div class="formula-item">
+        <div class="formula-name">Normal Stress</div>
+        <div class="formula-eq">σ = P/A</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Flexure Formula</div>
+        <div class="formula-eq">σ = Mc/I</div>
+        <div class="formula-vars">M=moment, c=dist to extreme fiber, I=MOI</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Shear Formula</div>
+        <div class="formula-eq">τ = VQ/Ib</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Torsion</div>
+        <div class="formula-eq">τ = Tc/J, φ = TL/GJ</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Thermal Stress</div>
+        <div class="formula-eq">δT = αΔTL, σT = EαΔT</div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-cat">⚙️ Machine Design</div>
+      <div class="formula-item">
+        <div class="formula-name">Power Transmission</div>
+        <div class="formula-eq">P = Tω = T(2πN/60)</div>
+        <div class="formula-vars">T=torque (N·m), N=speed (RPM)</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Gear Ratio</div>
+        <div class="formula-eq">GR = N₂/N₁ = ω₁/ω₂</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Belt/Pulley Velocity</div>
+        <div class="formula-eq">V = πDN/60</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-name">Factor of Safety</div>
+        <div class="formula-eq">FS = Sy/σ_actual</div>
+        <div class="formula-vars">FS ≥ 2.0 for static, ≥ 3.0 for fatigue</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer-note">
+  <span>EngiCore Toolkit</span> · Engineering, Simplified · Built for ME students & professionals · v1.0
+</div>
+
+</main>
+
+<script>
+// ===== TAB SWITCHING =====
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  const tabs = ['unit','beam','gear','stress','fluid','formula'];
+  document.querySelectorAll('.nav-tab')[tabs.indexOf(id)].classList.add('active');
+  if (id === 'beam') drawBeamDiagram();
+  if (id === 'gear') calcGear();
+  if (id === 'stress') calcStress();
+  if (id === 'fluid') calcFluid();
+}
+
+// ===== UNIT CONVERTER =====
+const unitData = {
+  length: {
+    units: ['mm','cm','m','km','in','ft','yd','mile'],
+    toBase: [0.001, 0.01, 1, 1000, 0.0254, 0.3048, 0.9144, 1609.344],
+    ref: ['1 m = 1000 mm', '1 ft = 12 in', '1 mile = 1609.344 m', '1 yd = 3 ft']
+  },
+  mass: {
+    units: ['g','kg','tonne','lb','oz','slug'],
+    toBase: [0.001, 1, 1000, 0.453592, 0.0283495, 14.5939],
+    ref: ['1 kg = 2.20462 lb', '1 lb = 16 oz', '1 slug = 14.5939 kg']
+  },
+  force: {
+    units: ['N','kN','MN','lbf','kip','kgf'],
+    toBase: [1, 1000, 1e6, 4.44822, 4448.22, 9.80665],
+    ref: ['1 kip = 1000 lbf', '1 kgf = 9.80665 N', '1 kN = 1000 N']
+  },
+  pressure: {
+    units: ['Pa','kPa','MPa','GPa','atm','psi','bar','mmHg'],
+    toBase: [1, 1000, 1e6, 1e9, 101325, 6894.76, 100000, 133.322],
+    ref: ['1 atm = 101.325 kPa', '1 bar = 100 kPa', '1 psi = 6.895 kPa']
+  },
+  power: {
+    units: ['W','kW','MW','hp','BTU/hr','cal/s'],
+    toBase: [1, 1000, 1e6, 745.7, 0.29307, 4.1868],
+    ref: ['1 hp = 745.7 W', '1 kW = 1.341 hp', '1 BTU/hr = 0.293 W']
+  },
+  energy: {
+    units: ['J','kJ','MJ','kWh','BTU','cal','kcal'],
+    toBase: [1, 1000, 1e6, 3.6e6, 1055.06, 4.1868, 4186.8],
+    ref: ['1 kWh = 3600 kJ', '1 BTU = 1055 J', '1 kcal = 4186.8 J']
+  },
+  torque: {
+    units: ['N·m','kN·m','lbf·ft','lbf·in','kgf·m'],
+    toBase: [1, 1000, 1.35582, 0.112985, 9.80665],
+    ref: ['1 lbf·ft = 1.35582 N·m', '1 kgf·m = 9.807 N·m']
+  },
+  temperature: {
+    units: ['°C','°F','K','°R'],
+    toBase: null,
+    ref: ['K = °C + 273.15', '°F = °C×9/5 + 32', '°R = °F + 459.67']
+  }
+};
+
+function updateUnitOptions() {
+  const cat = document.getElementById('unit-cat').value;
+  const d = unitData[cat];
+  const fromSel = document.getElementById('unit-from');
+  const toSel = document.getElementById('unit-to');
+  fromSel.innerHTML = '';
+  toSel.innerHTML = '';
+  d.units.forEach((u, i) => {
+    fromSel.innerHTML += `<option value="${i}">${u}</option>`;
+    toSel.innerHTML += `<option value="${i}">${u}</option>`;
+  });
+  toSel.selectedIndex = 1;
+  // ref
+  if (d.ref) {
+    document.getElementById('unit-ref').style.display='block';
+    document.getElementById('unit-ref-content').innerHTML = d.ref.map(r =>
+      `<div style="font-family:var(--mono);font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);color:var(--muted)">${r}</div>`
+    ).join('');
+  }
+  convertUnit();
+}
+
+function convertTemp(val, fromIdx, toIdx) {
+  // to °C first
+  let celsius;
+  switch(fromIdx) {
+    case 0: celsius = val; break;
+    case 1: celsius = (val - 32) * 5/9; break;
+    case 2: celsius = val - 273.15; break;
+    case 3: celsius = (val - 491.67) * 5/9; break;
+  }
+  switch(toIdx) {
+    case 0: return celsius;
+    case 1: return celsius * 9/5 + 32;
+    case 2: return celsius + 273.15;
+    case 3: return (celsius + 273.15) * 9/5;
+  }
+}
+
+function convertUnit() {
+  const cat = document.getElementById('unit-cat').value;
+  const val = parseFloat(document.getElementById('unit-val').value) || 0;
+  const fromIdx = parseInt(document.getElementById('unit-from').value);
+  const toIdx = parseInt(document.getElementById('unit-to').value);
+  const d = unitData[cat];
+  let result;
+  if (cat === 'temperature') {
+    result = convertTemp(val, fromIdx, toIdx);
+  } else {
+    const baseVal = val * d.toBase[fromIdx];
+    result = baseVal / d.toBase[toIdx];
+  }
+  document.getElementById('unit-result').value = parseFloat(result.toPrecision(6));
+}
+
+function swapUnits() {
+  const from = document.getElementById('unit-from');
+  const to = document.getElementById('unit-to');
+  const tmp = from.value;
+  from.value = to.value;
+  to.value = tmp;
+  convertUnit();
+}
+
+// ===== BEAM DEFLECTION =====
+function drawBeamDiagram() {
+  const canvas = document.getElementById('beam-canvas');
+  const ctx = canvas.getContext('2d');
+  const type = document.getElementById('beam-type').value;
+  ctx.clearRect(0,0,700,120);
+
+  const W = 700, H = 120;
+  const beamY = 70, L = 480, startX = 110, endX = startX + L;
+  const accent = '#f5a623', accent2 = '#4af0c4', muted = '#7a8299', text = '#eef0f5';
+
+  // beam
+  ctx.strokeStyle = accent2;
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(startX, beamY); ctx.lineTo(endX, beamY); ctx.stroke();
+
+  ctx.font = '11px JetBrains Mono, monospace';
+  ctx.fillStyle = muted;
+
+  if (type === 'ss_center' || type === 'ss_uniform') {
+    // supports
+    drawTriangle(ctx, startX, beamY, accent, true);
+    drawTriangle(ctx, endX, beamY, accent, true);
+    ctx.fillStyle = muted;
+    ctx.fillText('A', startX-8, beamY+30);
+    ctx.fillText('B', endX-4, beamY+30);
+
+    if (type === 'ss_center') {
+      ctx.strokeStyle = accent; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(startX+L/2, beamY-40); ctx.lineTo(startX+L/2, beamY); ctx.stroke();
+      drawArrowDown(ctx, startX+L/2, beamY-40, accent);
+      ctx.fillStyle = text; ctx.fillText('P', startX+L/2+6, beamY-30);
+    } else {
+      for (let x = startX; x <= endX; x+=24) {
+        ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x, beamY-24); ctx.lineTo(x, beamY); ctx.stroke();
+        drawArrowDown(ctx, x, beamY-24, accent);
+      }
+      ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(startX, beamY-28); ctx.lineTo(endX, beamY-28); ctx.stroke();
+      ctx.fillStyle = text; ctx.fillText('w', startX+L/2-4, beamY-34);
+    }
+  } else {
+    // cantilever — wall on left
+    ctx.fillStyle = '#232837';
+    ctx.fillRect(startX-20, beamY-30, 20, 60);
+    for (let y = beamY-28; y <= beamY+28; y+=8) {
+      ctx.strokeStyle = muted; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(startX-20, y); ctx.lineTo(startX-34, y+10); ctx.stroke();
+    }
+    ctx.fillStyle = muted; ctx.fillText('Fixed', startX-46, beamY+46);
+
+    if (type === 'cant_end') {
+      ctx.strokeStyle = accent; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(endX, beamY-40); ctx.lineTo(endX, beamY); ctx.stroke();
+      drawArrowDown(ctx, endX, beamY-40, accent);
+      ctx.fillStyle = text; ctx.fillText('P', endX+6, beamY-28);
+    } else {
+      for (let x = startX; x <= endX; x+=24) {
+        ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x, beamY-24); ctx.lineTo(x, beamY); ctx.stroke();
+        drawArrowDown(ctx, x, beamY-24, accent);
+      }
+      ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(startX, beamY-28); ctx.lineTo(endX, beamY-28); ctx.stroke();
+      ctx.fillStyle = text; ctx.fillText('w', startX+L/2-4, beamY-34);
+    }
+  }
+
+  // L label
+  ctx.strokeStyle = muted; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(startX, beamY+44); ctx.lineTo(endX, beamY+44); ctx.stroke();
+  ctx.fillStyle = muted; ctx.fillText('L', startX+L/2-4, beamY+42);
+}
+
+function drawTriangle(ctx, x, y, color, filled) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x-12, y+22);
+  ctx.lineTo(x+12, y+22);
+  ctx.closePath();
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x-16, y+24); ctx.lineTo(x+16, y+24); ctx.stroke();
+}
+
+function drawArrowDown(ctx, x, y, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x-5, y-10);
+  ctx.lineTo(x+5, y-10);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function updateBeamDiagram() { drawBeamDiagram(); }
+
+function calcBeam() {
+  const type = document.getElementById('beam-type').value;
+  const P = parseFloat(document.getElementById('beam-load').value) * 1000; // N or N/m
+  const w = P; // for uniform, same input
+  const L = parseFloat(document.getElementById('beam-L').value);
+  const E = parseFloat(document.getElementById('beam-E').value) * 1e9;
+  const I = parseFloat(document.getElementById('beam-I').value) * 1e-6;
+
+  let deflection, moment, shear, ra, rb, formula;
+
+  const EI = E * I;
+
+  switch(type) {
+    case 'ss_center':
+      deflection = (P * Math.pow(L,3)) / (48 * EI);
+      moment = P * L / 4;
+      shear = P / 2;
+      ra = rb = P / 2;
+      formula = 'δ = PL³/48EI';
+      break;
+    case 'ss_uniform':
+      deflection = (5 * w * Math.pow(L,4)) / (384 * EI);
+      moment = w * L * L / 8;
+      shear = w * L / 2;
+      ra = rb = w * L / 2;
+      formula = 'δ = 5wL⁴/384EI';
+      break;
+    case 'cant_end':
+      deflection = (P * Math.pow(L,3)) / (3 * EI);
+      moment = P * L;
+      shear = P;
+      ra = P; rb = 0;
+      formula = 'δ = PL³/3EI';
+      break;
+    case 'cant_uniform':
+      deflection = (w * Math.pow(L,4)) / (8 * EI);
+      moment = w * L * L / 2;
+      shear = w * L;
+      ra = w * L; rb = 0;
+      formula = 'δ = wL⁴/8EI';
+      break;
+  }
+
+  document.getElementById('r-deflection').textContent = (deflection * 1000).toFixed(4) + ' mm';
+  document.getElementById('r-moment').textContent = (moment / 1000).toFixed(3) + ' kN·m';
+  document.getElementById('r-shear').textContent = (shear / 1000).toFixed(3) + ' kN';
+  document.getElementById('r-ra').textContent = (ra / 1000).toFixed(3) + ' kN';
+  document.getElementById('r-rb').textContent = rb > 0 ? (rb / 1000).toFixed(3) + ' kN' : 'Fixed (moment reaction)';
+  document.getElementById('r-formula').textContent = formula;
+  document.getElementById('beam-results').classList.add('show');
+  drawBeamDiagram();
+}
+
+function resetBeam() {
+  document.getElementById('beam-load').value = 10;
+  document.getElementById('beam-L').value = 5;
+  document.getElementById('beam-E').value = 200;
+  document.getElementById('beam-I').value = 50;
+  document.getElementById('beam-results').classList.remove('show');
+  drawBeamDiagram();
+}
+
+// ===== GEAR & POWER =====
+function calcGear() {
+  const N1 = parseFloat(document.getElementById('g-n1').value) || 20;
+  const N2 = parseFloat(document.getElementById('g-n2').value) || 60;
+  const rpm = parseFloat(document.getElementById('g-rpm').value) || 1500;
+  const T_in = parseFloat(document.getElementById('g-torque').value) || 100;
+  const eff = (parseFloat(document.getElementById('g-eff').value) || 95) / 100;
+
+  const GR = N2 / N1;
+  const outRPM = rpm / GR;
+  const outTorque = T_in * GR * eff;
+  const inPower = T_in * (2 * Math.PI * rpm / 60) / 1000;
+  const outPower = inPower * eff;
+  const outHP = outPower / 0.7457;
+
+  document.getElementById('r-gr').textContent = GR.toFixed(2);
+  document.getElementById('r-ospeed').textContent = outRPM.toFixed(2) + ' RPM';
+  document.getElementById('r-otorque').textContent = outTorque.toFixed(2) + ' N·m';
+  document.getElementById('r-ipower').textContent = inPower.toFixed(3) + ' kW';
+  document.getElementById('r-opower').textContent = outPower.toFixed(3) + ' kW';
+  document.getElementById('r-ohp').textContent = outHP.toFixed(3) + ' HP';
+}
+
+function resetGear() {
+  ['g-n1','g-n2','g-rpm','g-torque','g-eff'].forEach(id => {
+    document.getElementById(id).value = {
+      'g-n1':20,'g-n2':60,'g-rpm':1500,'g-torque':100,'g-eff':95
+    }[id];
+  });
+  calcGear();
+}
+
+// ===== STRESS & STRAIN =====
+function calcStress() {
+  const F = (parseFloat(document.getElementById('ss-F').value) || 100) * 1000; // N
+  const A = parseFloat(document.getElementById('ss-A').value) || 500; // mm²
+  const L = parseFloat(document.getElementById('ss-L').value) || 2; // m
+  const E = (parseFloat(document.getElementById('ss-E').value) || 200) * 1000; // MPa
+  const Sy = parseFloat(document.getElementById('ss-Sy').value) || 250; // MPa
+
+  const sigma = F / A; // MPa
+  const strain = sigma / E;
+  const elong = (F * L * 1000) / (A * E); // mm
+  const SF = Sy / sigma;
+
+  document.getElementById('r-sigma').textContent = sigma.toFixed(2) + ' MPa';
+  document.getElementById('r-strain').textContent = strain.toFixed(6);
+  document.getElementById('r-elong').textContent = elong.toFixed(3) + ' mm';
+  document.getElementById('r-sf').textContent = SF.toFixed(2);
+
+  let status;
+  if (SF >= 3) status = '<span class="badge badge-safe">SAFE (FS≥3)</span>';
+  else if (SF >= 2) status = '<span class="badge badge-safe">SAFE (FS≥2)</span>';
+  else if (SF >= 1.5) status = '<span class="badge badge-warn">MARGINAL</span>';
+  else if (SF >= 1) status = '<span class="badge badge-warn">LOW FS</span>';
+  else status = '<span class="badge badge-danger">YIELDING!</span>';
+  document.getElementById('r-status').innerHTML = status;
+}
+
+function resetStress() {
+  document.getElementById('ss-F').value = 100;
+  document.getElementById('ss-A').value = 500;
+  document.getElementById('ss-L').value = 2;
+  document.getElementById('ss-E').value = 200;
+  document.getElementById('ss-Sy').value = 250;
+  calcStress();
+}
+
+function calcTorsion() {
+  const T = parseFloat(document.getElementById('tor-T').value) || 500;
+  const r = parseFloat(document.getElementById('tor-r').value) || 25;
+  const J = (parseFloat(document.getElementById('tor-J').value) || 614) * 1000; // mm⁴
+
+  const tau = (T * 1000 * r) / J; // MPa (T in N·m → N·mm, r in mm, J in mm⁴)
+  document.getElementById('r-tau').textContent = tau.toFixed(3) + ' MPa';
+  document.getElementById('tor-results').classList.add('show');
+}
+
+// ===== FLUID MECHANICS =====
+function calcFluid() {
+  const rho = parseFloat(document.getElementById('fl-rho').value) || 1000;
+  const V = parseFloat(document.getElementById('fl-v').value) || 2;
+  const D = parseFloat(document.getElementById('fl-d').value) || 0.05;
+  const mu = (parseFloat(document.getElementById('fl-mu').value) || 1) * 1e-3;
+
+  const Re = (rho * V * D) / mu;
+  let regime, badge, f;
+
+  if (Re < 2300) {
+    regime = 'LAMINAR';
+    badge = 'badge-safe';
+    f = 64 / Re;
+  } else if (Re < 4000) {
+    regime = 'TRANSITIONAL';
+    badge = 'badge-warn';
+    f = 0.316 / Math.pow(Re, 0.25);
+  } else {
+    regime = 'TURBULENT';
+    badge = 'badge-danger';
+    f = 0.316 / Math.pow(Re, 0.25);
+  }
+
+  document.getElementById('r-re').textContent = Re.toLocaleString('en-US', {maximumFractionDigits: 0});
+  document.getElementById('r-regime').innerHTML = `<span class="badge ${badge}">${regime}</span>`;
+  document.getElementById('r-ff').textContent = f.toFixed(5);
+}
+
+function resetFluid() {
+  document.getElementById('fl-rho').value = 1000;
+  document.getElementById('fl-v').value = 2;
+  document.getElementById('fl-d').value = 0.05;
+  document.getElementById('fl-mu').value = 1;
+  calcFluid();
+}
+
+function calcBernoulli() {
+  const L = parseFloat(document.getElementById('bl-L').value) || 50;
+  const D = parseFloat(document.getElementById('bl-D').value) || 0.05;
+  const V = parseFloat(document.getElementById('bl-V').value) || 2;
+  const f = parseFloat(document.getElementById('bl-f').value) || 0.018;
+  const rho = parseFloat(document.getElementById('bl-rho').value) || 1000;
+  const g = 9.81;
+
+  const hf = f * (L/D) * (V*V) / (2*g);
+  const dp = rho * g * hf / 1000; // kPa
+  const dynP = 0.5 * rho * V * V;
+
+  document.getElementById('r-hf').textContent = hf.toFixed(3) + ' m';
+  document.getElementById('r-dp').textContent = dp.toFixed(3) + ' kPa';
+  document.getElementById('r-dynp').textContent = dynP.toFixed(1) + ' Pa';
+  document.getElementById('bern-results').classList.add('show');
+}
+
+// ===== INIT =====
+window.onload = () => {
+  updateUnitOptions();
+  drawBeamDiagram();
+  calcGear();
+  calcStress();
+  calcFluid();
+};
+</script>
+</body>
+</html>
